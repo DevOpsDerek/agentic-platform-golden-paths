@@ -5,7 +5,12 @@ metadata:
   labels:
     {{- include "secure-service.labels" . | nindent 4 }}
 spec:
-  replicas: {{ .Values.developer.replicaCount }}
+  # The autoscaler sets the number of replicas.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels:
       {{- include "secure-service.selectorLabels" . | nindent 6 }}
@@ -13,22 +18,22 @@ spec:
     metadata:
       labels:
         {{- include "secure-service.selectorLabels" . | nindent 8 }}
-      {{- if or .Values.platform.podAnnotations .Values.platform.prometheus.enabled }}
+      {{- with .Values.platform.podAnnotations }}
       annotations:
-        {{- with .Values.platform.podAnnotations }}
         {{- toYaml . | nindent 8 }}
-        {{- end }}
-        {{- if .Values.platform.prometheus.enabled }}
-        prometheus.io/scrape: "true"
-        prometheus.io/path: {{ .Values.platform.prometheus.path | quote }}
-        prometheus.io/port: {{ .Values.platform.prometheus.port | quote }}
-        {{- end }}
       {{- end }}
     spec:
       serviceAccountName: {{ default (include "secure-service.fullname" .) .Values.platform.serviceAccount.name }}
       automountServiceAccountToken: false
       securityContext:
         {{- toYaml .Values.platform.podSecurityContext | nindent 8 }}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              {{- include "secure-service.selectorLabels" . | nindent 14 }}
       containers:
         - name: {{ include "secure-service.name" . }}
           {{- if .Values.developer.image.digest }}

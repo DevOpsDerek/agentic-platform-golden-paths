@@ -2,6 +2,7 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: only-pod-root
+  namespace: golden-path-demo
 spec:
   securityContext:
     runAsNonRoot: false

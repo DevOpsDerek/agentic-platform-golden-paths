@@ -1,0 +1,78 @@
+{{- if .Values.platform.monitoring.enabled }}
+{{- $name := include "secure-service.fullname" . }}
+{{- $selector := printf "namespace=%q,service=%q" .Release.Namespace $name }}
+{{- $budget := subf 100 .Values.platform.monitoring.availabilityTarget | mulf 0.01 }}
+{{- $labels := include "secure-service.labels" . }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- $labels | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "secure-service.selectorLabels" . | nindent 6 }}
+  endpoints:
+    - port: http
+      path: {{ .Values.platform.monitoring.path }}
+      interval: 15s
+---
+# Alerts on what users notice. The burn-rate alerts fire when errors would use up
+# the {{ .Values.platform.monitoring.availabilityTarget }}% target's error allowance too quickly. Each needs a long and a
+# short window, so a brief blip does not page and a fixed problem stops paging.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- $labels | nindent 4 }}
+spec:
+  groups:
+    - name: {{ $name }}.slo
+      rules:
+        {{- range $window := list "5m" "30m" "1h" "6h" }}
+        - record: service:request_errors:ratio_rate{{ $window }}
+          expr: |
+            (sum(rate(http_requests_total{ {{- $selector }},status=~"5.."}[{{ $window }}])) or vector(0))
+            /
+            clamp_min(sum(rate(http_requests_total{ {{- $selector }}}[{{ $window }}])), 0.001)
+          labels:
+            service: {{ $name }}
+            namespace: {{ $.Release.Namespace }}
+        {{- end }}
+        - alert: ServiceDown
+          expr: absent(up{ {{- $selector }}} == 1)
+          for: 1m
+          labels:
+            severity: critical
+            service: {{ $name }}
+          annotations:
+            summary: {{ $name }} has no healthy pods
+            description: Prometheus cannot reach any pod. Users are seeing a full outage.
+            runbook_url: {{ .Values.platform.monitoring.runbookUrl }}#servicedown
+        - alert: ErrorBudgetBurningFast
+          expr: |
+            service:request_errors:ratio_rate1h{ {{- $selector }}} > {{ mulf 14.4 $budget }}
+            and
+            service:request_errors:ratio_rate5m{ {{- $selector }}} > {{ mulf 14.4 $budget }}
+          for: 2m
+          labels:
+            severity: critical
+            service: {{ $name }}
+          annotations:
+            summary: {{ $name }} is failing often enough to use a month's error allowance in about two days
+            runbook_url: {{ .Values.platform.monitoring.runbookUrl }}#errorbudgetburning
+        - alert: ErrorBudgetBurningSlowly
+          expr: |
+            service:request_errors:ratio_rate6h{ {{- $selector }}} > {{ mulf 6 $budget }}
+            and
+            service:request_errors:ratio_rate30m{ {{- $selector }}} > {{ mulf 6 $budget }}
+          for: 15m
+          labels:
+            severity: warning
+            service: {{ $name }}
+          annotations:
+            summary: {{ $name }} is failing often enough to use a month's error allowance in about five days
+            runbook_url: {{ .Values.platform.monitoring.runbookUrl }}#errorbudgetburning
+{{- end }}

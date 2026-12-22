@@ -1,8 +1,10 @@
 developer:
-  replicaCount: 2
+  replicas:
+    min: 2
+    max: 5
   image:
     repository: ghcr.io/stefanprodan/podinfo
-    tag: "6.7.1"
+    tag: "7.1.0"
     digest: ""
   servicePort: 9898
 
@@ -12,10 +14,17 @@ platform:
   serviceAccount:
     create: true
     name: ""
-  prometheus:
-    enabled: true
+  autoscaling:
+    targetCPUPercent: 70
+  networkPolicy:
+    allowedNamespaces:
+      - observability
+  monitoring:
+    # Needs the Prometheus Operator in the cluster.
+    enabled: false
     path: /metrics
-    port: 9898
+    availabilityTarget: 99.5
+    runbookUrl: https://github.com/DevOpsDerek/agentic-platform-golden-paths/blob/main/docs/runbook.md
   podAnnotations: {}
   resources:
     requests:

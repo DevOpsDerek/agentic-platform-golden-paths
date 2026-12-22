@@ -1,0 +1,10 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Values
+metadata:
+  name: values
+namespaceSelector:
+  - name: golden-path-demo
+    labels:
+      platform/golden-path: enforced
+  - name: kube-system
+    labels: {}

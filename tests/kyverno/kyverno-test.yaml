@@ -15,244 +15,271 @@ resources:
   - only-excessive-cpu-pod.yaml
   - only-excessive-memory-pod.yaml
   - only-pod-root-pod.yaml
+  - system-pod.yaml
+variables: values.yaml
 results:
   - policy: require-secure-workloads
     rule: require-pod-security-context
     resources:
-      - compliant-service
+      - golden-path-demo/compliant-service
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: require-container-security-controls
     resources:
-      - compliant-service
+      - golden-path-demo/compliant-service
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: disallow-added-capabilities
     resources:
-      - compliant-service
+      - golden-path-demo/compliant-service
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: require-bounded-resources
     resources:
-      - compliant-service
+      - golden-path-demo/compliant-service
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: require-pod-security-context
     resources:
-      - deliberately-noncompliant
+      - golden-path-demo/deliberately-noncompliant
     kind: Pod
     result: fail
   - policy: require-secure-workloads
     rule: require-container-security-controls
     resources:
-      - deliberately-noncompliant
+      - golden-path-demo/deliberately-noncompliant
     kind: Pod
     result: fail
   - policy: require-secure-workloads
     rule: disallow-added-capabilities
     resources:
-      - deliberately-noncompliant
+      - golden-path-demo/deliberately-noncompliant
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: require-bounded-resources
     resources:
-      - deliberately-noncompliant
+      - golden-path-demo/deliberately-noncompliant
     kind: Pod
     result: fail
   - policy: require-secure-workloads
     rule: require-pod-security-context
     resources:
-      - container-security-overrides
+      - golden-path-demo/container-security-overrides
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: require-container-security-controls
     resources:
-      - container-security-overrides
+      - golden-path-demo/container-security-overrides
     kind: Pod
     result: fail
   - policy: require-secure-workloads
     rule: disallow-added-capabilities
     resources:
-      - container-security-overrides
+      - golden-path-demo/container-security-overrides
     kind: Pod
     result: fail
   - policy: require-secure-workloads
     rule: require-bounded-resources
     resources:
-      - container-security-overrides
+      - golden-path-demo/container-security-overrides
     kind: Pod
     result: fail
   - policy: require-secure-workloads
     rule: require-pod-security-context
     resources:
-      - init-container-bypass
+      - golden-path-demo/init-container-bypass
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: require-container-security-controls
     resources:
-      - init-container-bypass
+      - golden-path-demo/init-container-bypass
     kind: Pod
     result: fail
   - policy: require-secure-workloads
     rule: disallow-added-capabilities
     resources:
-      - init-container-bypass
+      - golden-path-demo/init-container-bypass
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: require-bounded-resources
     resources:
-      - init-container-bypass
+      - golden-path-demo/init-container-bypass
     kind: Pod
     result: fail
   - policy: require-secure-workloads
     rule: require-pod-security-context
     resources:
-      - ephemeral-container-bypass
+      - golden-path-demo/ephemeral-container-bypass
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: require-container-security-controls
     resources:
-      - ephemeral-container-bypass
+      - golden-path-demo/ephemeral-container-bypass
     kind: Pod
     result: fail
   - policy: require-secure-workloads
     rule: disallow-added-capabilities
     resources:
-      - ephemeral-container-bypass
+      - golden-path-demo/ephemeral-container-bypass
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: require-pod-security-context
     resources:
-      - privileged-container
+      - golden-path-demo/privileged-container
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: require-container-security-controls
     resources:
-      - privileged-container
+      - golden-path-demo/privileged-container
     kind: Pod
     result: fail
   - policy: require-secure-workloads
     rule: disallow-added-capabilities
     resources:
-      - privileged-container
+      - golden-path-demo/privileged-container
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: require-bounded-resources
     resources:
-      - privileged-container
+      - golden-path-demo/privileged-container
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: require-bounded-resources
     resources:
-      - ephemeral-container-bypass
+      - golden-path-demo/ephemeral-container-bypass
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: require-pod-security-context
     resources:
-      - only-privileged
+      - golden-path-demo/only-privileged
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: require-container-security-controls
     resources:
-      - only-privileged
+      - golden-path-demo/only-privileged
     kind: Pod
     result: fail
   - policy: require-secure-workloads
     rule: disallow-added-capabilities
     resources:
-      - only-privileged
+      - golden-path-demo/only-privileged
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: require-bounded-resources
     resources:
-      - only-privileged
+      - golden-path-demo/only-privileged
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: require-pod-security-context
     resources:
-      - only-excessive-cpu
+      - golden-path-demo/only-excessive-cpu
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: require-container-security-controls
     resources:
-      - only-excessive-cpu
+      - golden-path-demo/only-excessive-cpu
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: disallow-added-capabilities
     resources:
-      - only-excessive-cpu
+      - golden-path-demo/only-excessive-cpu
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: require-bounded-resources
     resources:
-      - only-excessive-cpu
+      - golden-path-demo/only-excessive-cpu
     kind: Pod
     result: fail
   - policy: require-secure-workloads
     rule: require-pod-security-context
     resources:
-      - only-excessive-memory
+      - golden-path-demo/only-excessive-memory
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: require-container-security-controls
     resources:
-      - only-excessive-memory
+      - golden-path-demo/only-excessive-memory
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: disallow-added-capabilities
     resources:
-      - only-excessive-memory
+      - golden-path-demo/only-excessive-memory
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: require-bounded-resources
     resources:
-      - only-excessive-memory
+      - golden-path-demo/only-excessive-memory
     kind: Pod
     result: fail
   - policy: require-secure-workloads
     rule: require-pod-security-context
     resources:
-      - only-pod-root
+      - golden-path-demo/only-pod-root
     kind: Pod
     result: fail
   - policy: require-secure-workloads
     rule: require-container-security-controls
     resources:
-      - only-pod-root
+      - golden-path-demo/only-pod-root
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: disallow-added-capabilities
     resources:
-      - only-pod-root
+      - golden-path-demo/only-pod-root
     kind: Pod
     result: pass
   - policy: require-secure-workloads
     rule: require-bounded-resources
     resources:
-      - only-pod-root
+      - golden-path-demo/only-pod-root
     kind: Pod
     result: pass
+  # Outside a golden path namespace, the policy leaves pods alone.
+  - policy: require-secure-workloads
+    rule: require-pod-security-context
+    resources:
+      - kube-system/system-component
+    kind: Pod
+    result: skip
+  - policy: require-secure-workloads
+    rule: require-container-security-controls
+    resources:
+      - kube-system/system-component
+    kind: Pod
+    result: skip
+  - policy: require-secure-workloads
+    rule: disallow-added-capabilities
+    resources:
+      - kube-system/system-component
+    kind: Pod
+    result: skip
+  - policy: require-secure-workloads
+    rule: require-bounded-resources
+    resources:
+      - kube-system/system-component
+    kind: Pod
+    result: skip
