@@ -1,5 +1,7 @@
 # Secure service Helm golden path
 
+[![Golden path](https://github.com/DevOpsDerek/agentic-platform-golden-paths/actions/workflows/validate-policies.yml/badge.svg)](https://github.com/DevOpsDerek/agentic-platform-golden-paths/actions/workflows/validate-policies.yml)
+
 This repository provides a small, GitOps-managed synthetic service example. The
 Helm chart defaults to non-root execution, a RuntimeDefault seccomp profile,
 read-only root filesystem, no added capabilities, no privilege escalation,

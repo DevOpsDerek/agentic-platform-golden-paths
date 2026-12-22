@@ -1,4 +1,4 @@
-name: Validate Kyverno policies
+name: Validate golden path
 
 on:
   pull_request:
@@ -10,7 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  kyverno-test:
+  golden-path:
+    name: Helm chart and Kyverno policy
     runs-on: ubuntu-latest
     env:
       KYVERNO_VERSION: v1.19.1
@@ -23,5 +24,5 @@ jobs:
           curl -fsSL "https://github.com/kyverno/kyverno/releases/download/${KYVERNO_VERSION}/kyverno-cli_${KYVERNO_VERSION}_linux_x86_64.tar.gz" | tar xz -C "$RUNNER_TEMP" kyverno
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
 
-      - name: Run policy tests
-        run: kyverno test tests/kyverno
+      - name: Lint chart, check secure defaults and test policies
+        run: make validate
