@@ -1,0 +1,28 @@
+name: Validate golden path
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  golden-path:
+    name: Helm chart and Kyverno policy
+    runs-on: ubuntu-latest
+    env:
+      KYVERNO_VERSION: v1.19.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332
+
+      - name: Install Kyverno CLI
+        run: |
+          curl -fsSL "https://github.com/kyverno/kyverno/releases/download/${KYVERNO_VERSION}/kyverno-cli_${KYVERNO_VERSION}_linux_x86_64.tar.gz" | tar xz -C "$RUNNER_TEMP" kyverno
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Lint chart, check secure defaults and test policies
+        run: make validate

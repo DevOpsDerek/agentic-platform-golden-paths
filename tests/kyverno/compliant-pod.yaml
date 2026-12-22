@@ -11,6 +11,9 @@ spec:
     - name: service
       image: ghcr.io/stefanprodan/podinfo:6.7.1
       securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
         allowPrivilegeEscalation: false
         readOnlyRootFilesystem: true
         capabilities:

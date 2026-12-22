@@ -1,5 +1,7 @@
 # Secure service Helm golden path
 
+[![Golden path](https://github.com/DevOpsDerek/agentic-platform-golden-paths/actions/workflows/validate-policies.yml/badge.svg)](https://github.com/DevOpsDerek/agentic-platform-golden-paths/actions/workflows/validate-policies.yml)
+
 This repository provides a small, GitOps-managed synthetic service example. The
 Helm chart defaults to non-root execution, a RuntimeDefault seccomp profile,
 read-only root filesystem, no added capabilities, no privilege escalation,
@@ -93,15 +95,10 @@ workflows). The catalog's checked-script interface supports Go, Python, Node,
 script in another language would not provide a matching central implementation.
 A future central offline Helm/Kyverno interface should run the existing lint,
 render, secure-default and override assertions, schema rejection checks, and
-all 24 expected Kyverno rule results without cluster or cloud credentials.
+all 40 expected Kyverno rule results without cluster or cloud credentials.
 
-Baseline validation is not green: Helm `4.3.0` passes the current lint/render
-assertions, but Kyverno `1.19.1` rejects the test result field `resource`.
-Kyverno `1.13.6` accepts the deprecated test schema but loads zero policies and
-reports all 24 results as missing. Neither version is an approved working pin
-for this repository. Resolve the fixture/policy compatibility and verify all
-expected results before adopting a central policy-test toolchain; do not
-suppress these failures or substitute workflow linting for policy validation.
+The offline policy tests pass with Kyverno CLI `1.19.1`: all 40 expected results
+are met. Do not use `1.13.6`, which can report mismatches as passes. `.github/workflows/validate-policies.yml` runs them on every pull request.
 
 An appropriate future gh-aw use case is a manually requested, repository-only,
 read-only assessment of rendered manifests against the chart schema, documented
