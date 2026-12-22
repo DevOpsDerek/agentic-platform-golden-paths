@@ -2,25 +2,69 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "object",
   "additionalProperties": false,
-  "required": ["developer", "platform"],
+  "required": [
+    "developer",
+    "platform"
+  ],
   "properties": {
     "developer": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["replicaCount", "image", "servicePort"],
+      "required": [
+        "replicas",
+        "image",
+        "servicePort"
+      ],
       "properties": {
-        "replicaCount": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "replicas": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "min",
+            "max"
+          ],
+          "properties": {
+            "min": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 10,
+              "description": "At least two, so one can stop without an outage."
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 10
+            }
+          }
+        },
         "image": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["repository", "tag", "digest"],
+          "required": [
+            "repository",
+            "tag",
+            "digest"
+          ],
           "properties": {
-            "repository": { "type": "string", "minLength": 1 },
-            "tag": { "type": "string", "minLength": 1 },
-            "digest": { "type": "string", "pattern": "^$|^sha256:[a-f0-9]{64}$" }
+            "repository": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tag": {
+              "type": "string",
+              "minLength": 1
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^$|^sha256:[a-f0-9]{64}$"
+            }
           }
         },
-        "servicePort": { "type": "integer", "minimum": 1, "maximum": 65535 }
+        "servicePort": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        }
       }
     },
     "platform": {
@@ -30,7 +74,9 @@
         "imagePullPolicy",
         "serviceType",
         "serviceAccount",
-        "prometheus",
+        "autoscaling",
+        "networkPolicy",
+        "monitoring",
         "podAnnotations",
         "resources",
         "podSecurityContext",
@@ -40,66 +86,96 @@
         "startupProbe"
       ],
       "properties": {
-        "imagePullPolicy": { "type": "string", "enum": ["Always", "IfNotPresent", "Never"] },
-        "serviceType": { "type": "string", "enum": ["ClusterIP"] },
+        "imagePullPolicy": {
+          "type": "string",
+          "enum": [
+            "Always",
+            "IfNotPresent",
+            "Never"
+          ]
+        },
+        "serviceType": {
+          "type": "string",
+          "enum": [
+            "ClusterIP"
+          ]
+        },
         "serviceAccount": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["create", "name"],
+          "required": [
+            "create",
+            "name"
+          ],
           "allOf": [
             {
               "if": {
-                "properties": { "create": { "const": false } },
-                "required": ["create"]
+                "properties": {
+                  "create": {
+                    "const": false
+                  }
+                }
               },
               "then": {
-                "properties": { "name": { "minLength": 1 } }
+                "properties": {
+                  "name": {
+                    "minLength": 1
+                  }
+                }
               }
             }
           ],
           "properties": {
-            "create": { "type": "boolean" },
-            "name": { "type": "string" }
-          },
-          "allOf": [
-            {
-              "if": { "properties": { "create": { "const": false } } },
-              "then": { "properties": { "name": { "minLength": 1 } } }
+            "create": {
+              "type": "boolean"
+            },
+            "name": {
+              "type": "string"
             }
-          ]
-        },
-        "prometheus": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["enabled", "path", "port"],
-          "properties": {
-            "enabled": { "type": "boolean" },
-            "path": { "type": "string" },
-            "port": { "type": "integer", "minimum": 1, "maximum": 65535 }
           }
         },
-        "podAnnotations": { "type": "object", "maxProperties": 0 },
+        "podAnnotations": {
+          "type": "object",
+          "maxProperties": 0
+        },
         "resources": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["requests", "limits"],
+          "required": [
+            "requests",
+            "limits"
+          ],
           "properties": {
             "requests": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["cpu", "memory"],
+              "required": [
+                "cpu",
+                "memory"
+              ],
               "properties": {
-                "cpu": { "type": "string" },
-                "memory": { "type": "string" }
+                "cpu": {
+                  "type": "string"
+                },
+                "memory": {
+                  "type": "string"
+                }
               }
             },
             "limits": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["cpu", "memory"],
+              "required": [
+                "cpu",
+                "memory"
+              ],
               "properties": {
-                "cpu": { "type": "string" },
-                "memory": { "type": "string" }
+                "cpu": {
+                  "type": "string"
+                },
+                "memory": {
+                  "type": "string"
+                }
               }
             }
           }
@@ -107,17 +183,46 @@
         "podSecurityContext": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["runAsNonRoot", "runAsUser", "runAsGroup", "fsGroup", "seccompProfile"],
+          "required": [
+            "runAsNonRoot",
+            "runAsUser",
+            "runAsGroup",
+            "fsGroup",
+            "seccompProfile"
+          ],
           "properties": {
-            "runAsNonRoot": { "type": "boolean", "enum": [true] },
-            "runAsUser": { "type": "integer", "minimum": 1 },
-            "runAsGroup": { "type": "integer", "minimum": 1 },
-            "fsGroup": { "type": "integer", "minimum": 1 },
+            "runAsNonRoot": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "runAsUser": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "runAsGroup": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "fsGroup": {
+              "type": "integer",
+              "minimum": 1
+            },
             "seccompProfile": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["type"],
-              "properties": { "type": { "type": "string", "enum": ["RuntimeDefault"] } }
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "RuntimeDefault"
+                  ]
+                }
+              }
             }
           }
         },
@@ -134,31 +239,140 @@
             "capabilities"
           ],
           "properties": {
-            "runAsNonRoot": { "type": "boolean", "enum": [true] },
-            "runAsUser": { "type": "integer", "minimum": 1 },
-            "runAsGroup": { "type": "integer", "minimum": 1 },
+            "runAsNonRoot": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "runAsUser": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "runAsGroup": {
+              "type": "integer",
+              "minimum": 1
+            },
             "seccompProfile": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["type"],
-              "properties": { "type": { "type": "string", "enum": ["RuntimeDefault"] } }
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "RuntimeDefault"
+                  ]
+                }
+              }
             },
-            "allowPrivilegeEscalation": { "type": "boolean", "enum": [false] },
-            "readOnlyRootFilesystem": { "type": "boolean", "enum": [true] },
+            "allowPrivilegeEscalation": {
+              "type": "boolean",
+              "enum": [
+                false
+              ]
+            },
+            "readOnlyRootFilesystem": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
             "capabilities": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["add", "drop"],
+              "required": [
+                "add",
+                "drop"
+              ],
               "properties": {
-                "add": { "type": "array", "maxItems": 0 },
-                "drop": { "type": "array", "items": { "type": "string", "enum": ["ALL"] }, "minItems": 1, "maxItems": 1 }
+                "add": {
+                  "type": "array",
+                  "maxItems": 0
+                },
+                "drop": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "ALL"
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 1
+                }
               }
             }
           }
         },
-        "livenessProbe": { "$ref": "#/definitions/probe" },
-        "readinessProbe": { "$ref": "#/definitions/probe" },
-        "startupProbe": { "$ref": "#/definitions/startupProbe" }
+        "livenessProbe": {
+          "$ref": "#/definitions/probe"
+        },
+        "readinessProbe": {
+          "$ref": "#/definitions/probe"
+        },
+        "startupProbe": {
+          "$ref": "#/definitions/startupProbe"
+        },
+        "autoscaling": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "targetCPUPercent"
+          ],
+          "properties": {
+            "targetCPUPercent": {
+              "type": "integer",
+              "minimum": 30,
+              "maximum": 90
+            }
+          }
+        },
+        "networkPolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "allowedNamespaces"
+          ],
+          "properties": {
+            "allowedNamespaces": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "monitoring": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "path",
+            "availabilityTarget",
+            "runbookUrl"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "path": {
+              "type": "string"
+            },
+            "availabilityTarget": {
+              "type": "number",
+              "minimum": 90,
+              "maximum": 99.99
+            },
+            "runbookUrl": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
       }
     }
   },
@@ -166,21 +380,45 @@
     "probe": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["path", "initialDelaySeconds", "periodSeconds"],
+      "required": [
+        "path",
+        "initialDelaySeconds",
+        "periodSeconds"
+      ],
       "properties": {
-        "path": { "type": "string" },
-        "initialDelaySeconds": { "type": "integer", "minimum": 0 },
-        "periodSeconds": { "type": "integer", "minimum": 1 }
+        "path": {
+          "type": "string"
+        },
+        "initialDelaySeconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "periodSeconds": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
     "startupProbe": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["path", "periodSeconds", "failureThreshold"],
+      "required": [
+        "path",
+        "periodSeconds",
+        "failureThreshold"
+      ],
       "properties": {
-        "path": { "type": "string" },
-        "periodSeconds": { "type": "integer", "minimum": 1 },
-        "failureThreshold": { "type": "integer", "minimum": 1 }
+        "path": {
+          "type": "string"
+        },
+        "periodSeconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "failureThreshold": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     }
   }

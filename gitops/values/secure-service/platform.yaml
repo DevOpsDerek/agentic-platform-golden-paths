@@ -5,10 +5,17 @@ platform:
   serviceAccount:
     create: true
     name: ""
-  prometheus:
+  autoscaling:
+    targetCPUPercent: 70
+  networkPolicy:
+    allowedNamespaces:
+      - observability
+  monitoring:
+    # Needs the Prometheus Operator in the cluster.
     enabled: true
     path: /metrics
-    port: 9898
+    availabilityTarget: 99.5
+    runbookUrl: https://github.com/DevOpsDerek/agentic-platform-golden-paths/blob/main/docs/runbook.md
   podAnnotations: {}
   resources:
     requests:

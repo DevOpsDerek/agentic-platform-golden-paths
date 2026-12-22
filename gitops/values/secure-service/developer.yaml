@@ -1,8 +1,10 @@
 # Developer-owned inputs; values.schema.json rejects fields outside this interface.
 developer:
-  replicaCount: 2
+  replicas:
+    min: 2
+    max: 5
   image:
     repository: ghcr.io/stefanprodan/podinfo
-    tag: "6.7.1"
+    tag: "7.1.0"
     digest: ""
   servicePort: 9898

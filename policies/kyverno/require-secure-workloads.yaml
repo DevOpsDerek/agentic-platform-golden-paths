@@ -4,7 +4,7 @@ metadata:
   name: require-secure-workloads
   annotations:
     policies.kyverno.io/title: Require secure workload defaults
-    policies.kyverno.io/description: Require non-root, restricted containers with bounded resources.
+    policies.kyverno.io/description: Require non-root, restricted containers with bounded resources, in namespaces labelled platform/golden-path=enforced. Cluster components such as networking need privileges this policy refuses, so it is opt-in.
 spec:
   validationFailureAction: Enforce
   background: true
@@ -15,6 +15,9 @@ spec:
           - resources:
               kinds:
                 - Pod
+              namespaceSelector:
+                matchLabels:
+                  platform/golden-path: enforced
       validate:
         message: "Pods must run non-root with RuntimeDefault seccomp."
         pattern:
@@ -29,6 +32,9 @@ spec:
           - resources:
               kinds:
                 - Pod
+              namespaceSelector:
+                matchLabels:
+                  platform/golden-path: enforced
       validate:
         message: "All container types must run non-root with RuntimeDefault seccomp, drop all capabilities, prohibit privilege escalation, use a read-only root filesystem, and regular/init containers must set bounded CPU/memory requests and limits."
         foreach:
@@ -74,6 +80,9 @@ spec:
           - resources:
               kinds:
                 - Pod
+              namespaceSelector:
+                matchLabels:
+                  platform/golden-path: enforced
       validate:
         message: "Containers must not add Linux capabilities."
         foreach:
@@ -104,6 +113,9 @@ spec:
           - resources:
               kinds:
                 - Pod
+              namespaceSelector:
+                matchLabels:
+                  platform/golden-path: enforced
       validate:
         message: "Regular and init containers must have positive CPU and memory requests and limits; requests must not exceed limits, and limits must not exceed 500m CPU or 256Mi memory."
         foreach:

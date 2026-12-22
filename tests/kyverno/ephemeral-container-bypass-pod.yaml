@@ -2,6 +2,7 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: ephemeral-container-bypass
+  namespace: golden-path-demo
 spec:
   securityContext:
     runAsNonRoot: true

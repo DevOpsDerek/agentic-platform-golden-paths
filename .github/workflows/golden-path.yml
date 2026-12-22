@@ -1,0 +1,75 @@
+name: Golden path
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: golden-path-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  KYVERNO_VERSION: v1.19.1
+  KYVERNO_CHART_VERSION: 3.9.1
+  KIND_VERSION: v0.33.0
+
+jobs:
+  validate:
+    name: Chart, policy and alert tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install the Kyverno CLI and promtool
+        run: |
+          curl -fsSL "https://github.com/kyverno/kyverno/releases/download/${KYVERNO_VERSION}/kyverno-cli_${KYVERNO_VERSION}_linux_x86_64.tar.gz" | tar xz -C "$RUNNER_TEMP" kyverno
+          docker create --name prometheus prom/prometheus:v3.5.0
+          docker cp prometheus:/bin/promtool "$RUNNER_TEMP/promtool"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Validate
+        run: make validate
+
+  cluster:
+    name: Run it on a real cluster
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Create the cluster
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/kind" "https://github.com/kubernetes-sigs/kind/releases/download/${KIND_VERSION}/kind-linux-amd64"
+          sudo install "$RUNNER_TEMP/kind" /usr/local/bin/kind
+          kind create cluster --name golden-path --wait 120s
+
+      - name: Install Kyverno
+        run: >
+          helm install kyverno kyverno --repo https://kyverno.github.io/kyverno/
+          --version "${KYVERNO_CHART_VERSION}" --namespace kyverno --create-namespace --wait --timeout 5m
+
+      - name: Prove the promises hold
+        run: ./tests/e2e/run.sh
+
+      - name: Show state on failure
+        if: failure()
+        run: |
+          kubectl get pods -A -o wide
+          kubectl -n golden-path-demo describe pods | tail -60
+          kubectl -n golden-path-demo get events --sort-by=.lastTimestamp | tail -30
+
+  workflows:
+    name: Workflows
+    uses: DevOpsDerek/workflows/.github/workflows/validate-agentic-workflows.yml@dac4b81c298cb3ea6821ea312efa5375f42d5ccb
+    with:
+      gh-aw-version: v0.89.21
+      workflows-directory: .github/workflows
