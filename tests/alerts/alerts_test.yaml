@@ -77,6 +77,7 @@ tests:
               severity: critical
               service: secure-service
               namespace: golden-path-demo
+              namespace: golden-path-demo
             exp_annotations:
               summary: secure-service has no healthy pods
               description: Prometheus cannot reach any pod. Users are seeing a full outage.
