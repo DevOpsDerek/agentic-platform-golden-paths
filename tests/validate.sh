@@ -90,8 +90,9 @@ if [[ "${excluded}" -ne 4 ]]; then
   exit 1
 fi
 # The chart must pass the policy that it will meet in the cluster.
+yq '.metadata.namespace = "golden-path-demo"' "${work}/rendered.yaml" > "${work}/namespaced.yaml"
 kyverno apply "${root}/policies/kyverno/require-secure-workloads.yaml" \
-  --resource "${work}/rendered.yaml" --values-file "${root}/tests/kyverno/chart-values.yaml" | tee "${work}/apply.txt"
+  --resource "${work}/namespaced.yaml" --values-file "${root}/tests/kyverno/chart-values.yaml" | tee "${work}/apply.txt"
 grep -Eq 'pass: [1-9][0-9]*, fail: 0, warn: 0, error: 0' "${work}/apply.txt"
 
 echo "== Alerts"
