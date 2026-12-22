@@ -47,6 +47,7 @@ spec:
           labels:
             severity: critical
             service: {{ $name }}
+            namespace: {{ .Release.Namespace }}
           annotations:
             summary: {{ $name }} has no healthy pods
             description: Prometheus cannot reach any pod. Users are seeing a full outage.
