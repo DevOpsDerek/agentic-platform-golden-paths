@@ -23,7 +23,7 @@ jobs:
   # Tests the policies and alerts against what the chart really produces.
   kubernetes:
     name: Kubernetes
-    uses: DevOpsDerek/workflows/.github/workflows/kubernetes-checks.yml@4129127596b5214154445017f398f0bae96ff173
+    uses: DevOpsDerek/workflows/.github/workflows/kubernetes-checks.yml@7066eb0d4f430f28f0fe161462e73f8fd36234a7 # v1.1.0
     with:
       chart: charts/secure-service
       # Platform values last, so they win, in the same order as Argo CD.
@@ -81,7 +81,7 @@ jobs:
 
   workflows:
     name: Workflows
-    uses: DevOpsDerek/workflows/.github/workflows/validate-agentic-workflows.yml@4129127596b5214154445017f398f0bae96ff173
+    uses: DevOpsDerek/workflows/.github/workflows/validate-agentic-workflows.yml@7066eb0d4f430f28f0fe161462e73f8fd36234a7 # v1.1.0
     with:
       gh-aw-version: v0.89.21
       workflows-directory: .github/workflows

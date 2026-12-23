@@ -10,7 +10,7 @@ engine: copilot
 timeout-minutes: 15
 inlined-imports: true
 imports:
-  - uses: DevOpsDerek/workflows/.github/workflows/shared/agentic/runbook-check.md@4129127596b5214154445017f398f0bae96ff173
+  - uses: DevOpsDerek/workflows/.github/workflows/shared/agentic/runbook-check.md@7066eb0d4f430f28f0fe161462e73f8fd36234a7
     with:
       alerts: charts/secure-service/templates/monitoring.yaml
       runbook: docs/runbook.md
