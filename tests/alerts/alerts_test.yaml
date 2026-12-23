@@ -1,4 +1,4 @@
-# Unit tests for the chart's alerts. tests/validate.sh renders rules.yaml first.
+# Unit tests for the chart's alerts. The shared Kubernetes workflow renders rules.yaml first.
 rule_files:
   - rules.yaml
 
