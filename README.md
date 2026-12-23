@@ -1,6 +1,6 @@
 # Platform golden paths
 
-[![Golden path](https://github.com/DevOpsDerek/agentic-platform-golden-paths/actions/workflows/golden-path.yml/badge.svg)](https://github.com/DevOpsDerek/agentic-platform-golden-paths/actions/workflows/golden-path.yml)
+[![Golden path](https://github.com/DevOpsDerek/platform-golden-paths/actions/workflows/golden-path.yml/badge.svg)](https://github.com/DevOpsDerek/platform-golden-paths/actions/workflows/golden-path.yml)
 
 A golden path is the easy, supported way to run something. This one runs a web service on Kubernetes. A team supplies an image and a few settings. Security, scaling, availability and alerts are already done.
 
