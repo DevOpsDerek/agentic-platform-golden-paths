@@ -15,7 +15,7 @@ platform:
     enabled: true
     path: /metrics
     availabilityTarget: 99.5
-    runbookUrl: https://github.com/DevOpsDerek/agentic-platform-golden-paths/blob/main/docs/runbook.md
+    runbookUrl: https://github.com/DevOpsDerek/platform-golden-paths/blob/main/docs/runbook.md
   podAnnotations: {}
   resources:
     requests:

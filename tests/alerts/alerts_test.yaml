@@ -39,7 +39,7 @@ tests:
               namespace: golden-path-demo
             exp_annotations:
               summary: secure-service is failing often enough to use a month's error allowance in about two days
-              runbook_url: https://github.com/DevOpsDerek/agentic-platform-golden-paths/blob/main/docs/runbook.md#errorbudgetburning
+              runbook_url: https://github.com/DevOpsDerek/platform-golden-paths/blob/main/docs/runbook.md#errorbudgetburning
 
   - name: One in twenty failing warns, but does not page
     interval: 1m
@@ -60,7 +60,7 @@ tests:
               namespace: golden-path-demo
             exp_annotations:
               summary: secure-service is failing often enough to use a month's error allowance in about five days
-              runbook_url: https://github.com/DevOpsDerek/agentic-platform-golden-paths/blob/main/docs/runbook.md#errorbudgetburning
+              runbook_url: https://github.com/DevOpsDerek/platform-golden-paths/blob/main/docs/runbook.md#errorbudgetburning
 
   - name: No pods at all pages after a minute
     interval: 1m
@@ -80,4 +80,4 @@ tests:
             exp_annotations:
               summary: secure-service has no healthy pods
               description: Prometheus cannot reach any pod. Users are seeing a full outage.
-              runbook_url: https://github.com/DevOpsDerek/agentic-platform-golden-paths/blob/main/docs/runbook.md#servicedown
+              runbook_url: https://github.com/DevOpsDerek/platform-golden-paths/blob/main/docs/runbook.md#servicedown
