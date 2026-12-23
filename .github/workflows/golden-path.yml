@@ -16,26 +16,38 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  KYVERNO_VERSION: v1.19.1
   KYVERNO_CHART_VERSION: 3.9.1
   KIND_VERSION: v0.33.0
 
 jobs:
-  validate:
-    name: Chart, policy and alert tests
+  # Tests the policies and alerts against what the chart really produces.
+  kubernetes:
+    name: Kubernetes
+    uses: DevOpsDerek/workflows/.github/workflows/kubernetes-checks.yml@7066eb0d4f430f28f0fe161462e73f8fd36234a7 # v1.1.0
+    with:
+      chart: charts/secure-service
+      # Platform values last, so they win, in the same order as Argo CD.
+      values: |
+        gitops/values/secure-service/developer.yaml
+        gitops/values/secure-service/platform.yaml
+      release-name: secure-service
+      namespace: golden-path-demo
+      policies: policies/kyverno
+      policy-values: tests/kyverno/chart-values.yaml
+      policy-tests: tests/kyverno
+      # The four results for the system pod, which the policy leaves alone.
+      expected-exclusions: 4
+      alert-tests: tests/alerts/alerts_test.yaml
+
+  promises:
+    name: Chart promises
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install the Kyverno CLI and promtool
-        run: |
-          curl -fsSL "https://github.com/kyverno/kyverno/releases/download/${KYVERNO_VERSION}/kyverno-cli_${KYVERNO_VERSION}_linux_x86_64.tar.gz" | tar xz -C "$RUNNER_TEMP" kyverno
-          docker create --name prometheus prom/prometheus:v3.5.0
-          docker cp prometheus:/bin/promtool "$RUNNER_TEMP/promtool"
-          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-
-      - name: Validate
+      - name: Try to weaken the chart
         run: make validate
 
   cluster:
@@ -69,7 +81,7 @@ jobs:
 
   workflows:
     name: Workflows
-    uses: DevOpsDerek/workflows/.github/workflows/validate-agentic-workflows.yml@dac4b81c298cb3ea6821ea312efa5375f42d5ccb
+    uses: DevOpsDerek/workflows/.github/workflows/validate-agentic-workflows.yml@7066eb0d4f430f28f0fe161462e73f8fd36234a7 # v1.1.0
     with:
       gh-aw-version: v0.89.21
       workflows-directory: .github/workflows

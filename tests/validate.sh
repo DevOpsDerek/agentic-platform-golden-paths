@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Checks the chart and policies without a cluster. Needs Helm, the Kyverno CLI,
-# promtool and yq.
+# Checks what the chart promises: every secure default is present, and developers
+# cannot weaken one. Needs only Helm. The policies and alerts are tested in CI by the
+# shared Kubernetes workflow.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -8,9 +9,7 @@ chart="${root}/charts/secure-service"
 work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
 
-for tool in helm kyverno promtool yq; do
-  command -v "${tool}" >/dev/null || { echo "Install ${tool} first." >&2; exit 1; }
-done
+command -v helm >/dev/null || { echo "Install Helm first." >&2; exit 1; }
 
 # Developer values first, then platform values, in the same order as Argo CD.
 render() {
@@ -35,7 +34,6 @@ must_reject() {
 }
 
 echo "== Chart"
-helm lint --strict "${chart}"
 render > "${work}/rendered.yaml"
 for expected in 'runAsNonRoot: true' 'type: RuntimeDefault' 'allowPrivilegeEscalation: false' \
   'readOnlyRootFilesystem: true' '- ALL' 'automountServiceAccountToken: false' \
@@ -79,24 +77,3 @@ platform:
     create: false
     name: ""
 EOF
-
-echo "== Admission policy"
-NO_COLOR=1 kyverno test "${root}/tests/kyverno" | tee "${work}/policy.txt"
-# Kyverno counts a rule that never ran as a pass. Only the four results for the
-# system pod should be excluded, so any more means the policy is not being tested.
-excluded="$(grep -c Excluded "${work}/policy.txt" || true)"
-if [[ "${excluded}" -ne 4 ]]; then
-  echo "FAIL: ${excluded} results were excluded, but only 4 should be" >&2
-  exit 1
-fi
-# The chart must pass the policy that it will meet in the cluster.
-yq '.metadata.namespace = "golden-path-demo"' "${work}/rendered.yaml" > "${work}/namespaced.yaml"
-kyverno apply "${root}/policies/kyverno/require-secure-workloads.yaml" \
-  --resource "${work}/namespaced.yaml" --values-file "${root}/tests/kyverno/chart-values.yaml" | tee "${work}/apply.txt"
-grep -Eq 'pass: [1-9][0-9]*, fail: 0, warn: 0, error: 0' "${work}/apply.txt"
-
-echo "== Alerts"
-yq 'select(.kind == "PrometheusRule") | .spec' "${work}/rendered.yaml" > "${work}/rules.yaml"
-cp "${root}/tests/alerts/alerts_test.yaml" "${work}/"
-promtool check rules "${work}/rules.yaml"
-(cd "${work}" && promtool test rules alerts_test.yaml)

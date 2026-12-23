@@ -57,9 +57,12 @@ Every pull request:
 - installs it on a real cluster, then proves that an unsafe pod is refused and an outside caller is blocked
 
 ```bash
-make validate          # needs Helm, the Kyverno CLI, promtool and yq
-./tests/e2e/run.sh     # needs a kind cluster with Kyverno installed
+make validate                 # the chart's promises, needs only Helm
+kyverno test tests/kyverno    # the policy, needs the Kyverno CLI
+./tests/e2e/run.sh            # needs a kind cluster with Kyverno installed
 ```
+
+The policy and alert tests run through my [shared Kubernetes workflow](https://github.com/DevOpsDerek/workflows/blob/main/docs/catalog.md#check-kubernetes). An optional [agent workflow](.github/workflows/runbook-check.md) can compare the alerts with the runbook each week and open an issue if they disagree. It is off by default and cannot change anything.
 
 ## Use it in your cluster
 
